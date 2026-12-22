@@ -1,0 +1,10 @@
+package com.manacommunity.identity.user.service;
+
+import com.manacommunity.identity.user.dto.UserProfileRequest;
+import com.manacommunity.identity.user.dto.UserProfileResponse;
+import com.manacommunity.common.user.model.AppUser;
+
+public interface UserProfileService {
+    UserProfileResponse getProfile(AppUser user);
+    UserProfileResponse updateProfile(AppUser user, UserProfileRequest request);
+}
