@@ -153,6 +153,7 @@ class IdentityBoundaryAndAuthTest {
         AuthResponse switched = authService.switchCommunity(99L, 2L);
         assertThat(switched.getCommunityId()).isEqualTo(2L);
         assertThat(switched.getToken()).isNotBlank();
+        assertThat(superAdmin.getRoleCommunityId()).isEqualTo(1L);
     }
 
     @Test

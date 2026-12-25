@@ -327,6 +327,7 @@ public class AuthServiceImpl implements AuthService {
                     "Access denied: user does not hold an active membership in community " + targetCommunityId);
         }
 
+        user.rememberRoleCommunity();
         user.setCommunity(target);
         if (isSuperAdmin) {
             user = userRepository.save(user);
