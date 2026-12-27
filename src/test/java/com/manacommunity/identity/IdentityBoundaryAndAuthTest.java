@@ -5,6 +5,7 @@ import com.manacommunity.common.exception.ManaCommunityException;
 import com.manacommunity.common.exception.UnauthorizedActionException;
 import com.manacommunity.common.model.Community;
 import com.manacommunity.common.model.CommunityModule;
+import com.manacommunity.common.model.Role;
 import com.manacommunity.common.notification.NotificationClient;
 import com.manacommunity.common.security.AuditLogService;
 import com.manacommunity.common.security.AuditService;
@@ -23,6 +24,7 @@ import com.manacommunity.identity.service.OtpService;
 import com.manacommunity.identity.service.RsaLoginKeyService;
 import com.manacommunity.identity.user.dto.AuthResponse;
 import com.manacommunity.identity.user.dto.LoginRequest;
+import com.manacommunity.identity.user.dto.RegisterRequest;
 import com.manacommunity.identity.user.dto.ResetPasswordRequest;
 import com.manacommunity.identity.user.security.SessionService;
 import com.manacommunity.identity.user.service.impl.AuthServiceImpl;
@@ -207,5 +209,40 @@ class IdentityBoundaryAndAuthTest {
         badReq.setNewPassword("N3wStr0ng!Pass#2026");
         assertThatThrownBy(() -> authService.completePasswordReset(badReq))
                 .isInstanceOf(ManaCommunityException.class);
+    }
+
+    @Test
+    void registerUserAllowsStandalonePersonalAccountWithoutInviteCodeOrFlat() {
+        RegisterRequest req = new RegisterRequest();
+        req.setFullName("Standalone User");
+        req.setEmail("open@mana.test");
+        req.setPhone("9876543210");
+        req.setPassword("K9#vQ2!zP8mX@41");
+        req.setDateOfBirth(java.time.LocalDate.of(1995, 5, 10));
+        req.setGender("OTHER");
+        req.setInviteCode(null);
+        req.setFlatNo(null);
+
+        Role globalMember = Role.builder().id(9L).name("MEMBER").build();
+        when(userRepository.existsByEmail("open@mana.test")).thenReturn(false);
+        when(userRepository.existsByPhone("9876543210")).thenReturn(false);
+        when(roleRepository.findByNameIgnoreCaseAndCommunityIdIsNull("MEMBER")).thenReturn(Optional.of(globalMember));
+        when(userRepository.save(any(AppUser.class))).thenAnswer(inv -> {
+            AppUser u = inv.getArgument(0);
+            u.setId(55L);
+            return u;
+        });
+
+        AuthResponse res = authService.registerUser(req);
+
+        assertThat(res.getUserId()).isEqualTo("55");
+        assertThat(res.getToken()).isNotBlank();
+        verifyNoInteractions(communityRepository);
+
+        ArgumentCaptor<AppUser> captor = ArgumentCaptor.forClass(AppUser.class);
+        verify(userRepository).save(captor.capture());
+        assertThat(captor.getValue().getCommunity()).isNull();
+        assertThat(captor.getValue().getFlatNo()).isNull();
+        assertThat(captor.getValue().getRoleEntity()).isEqualTo(globalMember);
     }
 }

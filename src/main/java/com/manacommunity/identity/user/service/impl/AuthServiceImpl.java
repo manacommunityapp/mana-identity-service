@@ -74,9 +74,11 @@ public class AuthServiceImpl implements AuthService {
     @Transactional
     public AuthResponse registerUser(RegisterRequest request) {
 
-        // 1. Verify Community Invite Code
-        Community community = communityRepository.findByInviteCode(request.getInviteCode())
-                .orElseThrow(() -> new InvalidInviteCodeException(request.getInviteCode()));
+        // 1. Verify Community Invite Code when supplied (omit for standalone personal users)
+        final Community community = (request.getInviteCode() != null && !request.getInviteCode().isBlank())
+                ? communityRepository.findByInviteCode(request.getInviteCode().trim())
+                        .orElseThrow(() -> new InvalidInviteCodeException(request.getInviteCode().trim()))
+                : null;
 
         // 2. Duplicate email / phone check (both are UNIQUE in DB)
         if (userRepository.existsByEmail(request.getEmail()))
@@ -92,7 +94,7 @@ public class AuthServiceImpl implements AuthService {
                 request.getEmail(),
                 request.getFullName(),
                 request.getPhone(),
-                community.getName()
+                community != null ? community.getName() : null
         ));
 
         // 3. Mock Aadhaar masking

@@ -25,7 +25,7 @@ public class RegisterRequest {
     @NotBlank
     String phone;
     String aadharNumber;
-    @NotBlank
+    /** Optional: omit for standalone personal accounts (My Mana). */
     String inviteCode;
     @NotBlank
     String password;
@@ -34,7 +34,7 @@ public class RegisterRequest {
     LocalDate dateOfBirth; // BUG FIX: required by app_user schema
     @NotBlank
     String gender; // BUG FIX: required by app_user schema (MALE/FEMALE/OTHER)
-    @NotBlank
+    /** Optional: omit for standalone personal accounts (My Mana). */
     String flatNo;
     String block;
 }
