@@ -29,11 +29,11 @@ public class RegisterRequest {
     String inviteCode;
     @NotBlank
     String password;
-    @NotNull
+    /** Optional for standalone personal accounts (My Mana); validated when provided. */
     @Past
-    LocalDate dateOfBirth; // BUG FIX: required by app_user schema
-    @NotBlank
-    String gender; // BUG FIX: required by app_user schema (MALE/FEMALE/OTHER)
+    LocalDate dateOfBirth;
+    /** Optional for standalone personal accounts (My Mana): MALE/FEMALE/OTHER. */
+    String gender;
     /** Optional: omit for standalone personal accounts (My Mana). */
     String flatNo;
     String block;
